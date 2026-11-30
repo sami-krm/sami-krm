@@ -138,14 +138,14 @@ def build():
         t(X, 122, "Je crée des apps mobiles, macOS et web.", "#a1a1a1", 12.5, False, "a5"),
         '<path class="a a6" d="M354 136H798" stroke="#3a3a3a" stroke-width="1"/>',
         t(X, 164, "Stack", "#ededed", 13, True, "a6"),
-        t(X, 186, "Swift · SwiftUI · TypeScript · React Native · Python", "#a1a1a1", 12.5, False, "a7"),
+        t(X, 186, "Swift · SwiftUI · TypeScript · React · Cloudflare · Python", "#a1a1a1", 12.5, False, "a7"),
         t(X, 214, "Projets", "#ededed", 13, True, "a8"),
-        t(X, 236, "Notchlet · HabilleToi · WebLooping · MasterBait", "#a1a1a1", 12.5, False, "a9"),
+        t(X, 236, "Relance · Notchlet · HabilleToi · WebLooping · MasterBait", "#a1a1a1", 12.5, False, "a9"),
         # zone de saisie
         '<g class="a a10"><rect x="24" y="308" width="798" height="38" rx="6" fill="none" stroke="#575757" stroke-width="1.2"/>'
         '<text x="38" y="332" font-size="13.5" fill="#ededed">&gt;</text>'
         '<rect class="bl" x="56" y="320" width="8.1" height="16" fill="#ededed"/>'
-        '<text x="68" y="332" font-size="13.5" fill="#6b6b6b">Essaie « git clone github.com/sami-krm/Notchlet »</text></g>',
+        '<text x="68" y="332" font-size="13.5" fill="#6b6b6b">Essaie « git clone github.com/sami-krm/Relance »</text></g>',
         t(38, 364, "? pour les raccourcis", "#6b6b6b", 12, False, "a11"),
     ]
     delays = "".join(f".a{i}{{animation-delay:{0.1 + i * 0.12:.2f}s}}" for i in range(12))
@@ -167,7 +167,7 @@ def build():
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
         'aria-label="Fenêtre de terminal macOS de Sami Krim, Montpellier, France, avec un chat ASCII animé. '
-        'Étudiant en BUT Informatique, apps mobiles, macOS et web. Stack : Swift, SwiftUI, TypeScript, React Native, Python.">'
+        'Étudiant en BUT Informatique, apps mobiles, macOS et web. Stack : Swift, SwiftUI, TypeScript, React, Cloudflare, Python. Projets : Relance, Notchlet, HabilleToi, WebLooping, MasterBait.">'
         f"<title>Sami Krim</title><style>{style}</style>"
         '<defs><clipPath id="win"><rect x="5" y="0" width="836" height="374" rx="12"/></clipPath></defs>'
         '<rect x="5" y="0" width="836" height="374" rx="12" fill="#0c0c0c"/>'
