@@ -32,33 +32,82 @@ def card(slug, title, desc, meta, preview):
 # ---------- aperçus ----------
 
 def notchlet():
-    bars = "".join(
-        f'<rect x="{676 + i * 13}" y="60" width="8" height="34" rx="4" fill="#ff9f43">'
-        f'<animate attributeName="height" values="{a};34;{b};{a}" dur="{0.9 + i * 0.13:.2f}s" repeatCount="indefinite"/>'
-        f'<animate attributeName="y" values="{94 - a};60;{94 - b};{94 - a}" dur="{0.9 + i * 0.13:.2f}s" repeatCount="indefinite"/></rect>'
-        for i, (a, b) in enumerate([(12, 22), (26, 10), (8, 30), (20, 14), (14, 26)])
+    """L'île ouverte alterne musique, calendrier et minuteur (4 s chacun)."""
+    icon = data_uri("notchlet-icon.png", "image/png")
+    amber = "#ffb340"
+    mid = 'text-anchor="middle"'
+
+    def text(x, y, size, content, fill="#fff", weight=400, extra=""):
+        return (f'<text x="{x}" y="{y}" font-family="{SANS}" font-size="{size}" font-weight="{weight}" '
+                f'fill="{fill}" {extra}>{content}</text>')
+
+    # Sans animation (mouvement réduit), seule la vue musique reste affichée.
+    style = (
+        "<style>.b,.c{opacity:0}@media (prefers-reduced-motion:no-preference){"
+        ".a,.b,.c{animation:v 12s ease-in-out infinite}.a{animation-delay:-1s}.b{animation-delay:-9s}.c{animation-delay:-5s}"
+        ".isl{animation:h 12s cubic-bezier(.3,1.3,.5,1) -1s infinite}"
+        ".eq{transform-box:fill-box;transform-origin:center;animation:q 1s ease-in-out infinite alternate}"
+        ".pr{transform-box:fill-box;transform-origin:left;animation:p 12s linear -1s infinite}}"
+        "@keyframes v{0%{opacity:0}4%,30%{opacity:1}33%,100%{opacity:0}}"
+        "@keyframes h{0%,30%{transform:translateY(0)}35%,63%{transform:translateY(-22px)}68%,96%{transform:translateY(-12px)}100%{transform:translateY(0)}}"
+        "@keyframes q{from{transform:scaleY(.35)}to{transform:scaleY(1)}}"
+        "@keyframes p{from{transform:scaleX(.6)}to{transform:scaleX(1.4)}}</style>"
     )
+    bars = "".join(
+        f'<rect class="eq" x="{690 + i * 11}" y="{66 - h / 2}" width="6" height="{h}" rx="3" fill="{amber}" '
+        f'style="animation-duration:{d}s;animation-delay:-{d * i / 3:.2f}s"/>'
+        for i, (h, d) in enumerate([(20, .7), (36, .9), (26, .6), (40, .8), (18, 1)])
+    )
+    music = (
+        '<rect x="328" y="28" width="76" height="76" rx="16" fill="url(#na)"/>'
+        '<path d="M356 82V50l28-6v32" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>'
+        '<circle cx="350" cy="82" r="8" fill="#fff"/><circle cx="378" cy="76" r="8" fill="#fff"/>'
+        + text(424, 62, 28, "Minuit", weight=700) + text(424, 91, 20, "Morceau de démo", "#a1a1aa") + bars +
+        '<rect x="328" y="120" width="416" height="6" rx="3" fill="#3f3f46"/>'
+        '<rect class="pr" x="328" y="120" width="180" height="6" rx="3" fill="#fff"/>'
+        '<g fill="#fff"><path d="M464 142v22l-17-11zM447 142v22l-17-11zM608 142v22l17-11zM625 142v22l17-11z"/>'
+        '<rect x="526" y="141" width="7" height="24" rx="2"/><rect x="539" y="141" width="7" height="24" rx="2"/></g>'
+    )
+    calendar = "".join(
+        f'<rect x="328" y="{y}" width="6" height="46" rx="3" fill="{color}"/>'
+        + text(348, y + 19, 23, name, weight=600) + text(348, y + 43, 18, hours, "#a1a1aa")
+        for y, color, name, hours in [(26, amber, "Cours de Swift", "8:45 – 10:45"), (86, "#0a84ff", "Projet en équipe", "14:30 – 16:30")]
+    ) + (
+        text(690, 46, 18, "VEN.", "#a1a1aa", 600, mid)
+        + text(690, 96, 50, "18", weight=700, extra=mid)
+        + text(690, 124, 18, "décembre", "#a1a1aa", extra=mid)
+    )
+    ticks = "".join(
+        f'<rect x="{334 + i * 16}" y="30" width="4" height="36" rx="2" fill="{amber}" '
+        f'opacity="{1 if i % 5 == 0 else .45}"/>' for i in range(26) if i != 13
+    )
+    timer = (
+        ticks + '<rect x="541" y="24" width="6" height="48" rx="3" fill="#fff"/>'
+        f'<path d="M544 76l7 10h-14z" fill="{amber}"/>'
+        f'<rect x="328" y="100" width="196" height="46" rx="23" fill="{amber}" fill-opacity=".2"/>'
+        + text(426, 130, 20, "Lancer le minuteur", amber, 600, mid)
+        + text(744, 142, 54, "13:00", amber, 300, 'text-anchor="end"')
+    )
+    chips, x = "", 300
+    for cls, label, w in (("a", "Musique", 132), ("b", "Calendrier", 152), ("c", "Minuteur", 142)):
+        chips += (f'<rect x="{x}" y="198" width="{w}" height="38" rx="19" fill="#000" fill-opacity=".55"/>'
+                  + text(x + w / 2, 224, 20, label, extra=mid)
+                  + f'<g class="{cls}"><rect x="{x}" y="198" width="{w}" height="38" rx="19" fill="#fff"/>'
+                  + text(x + w / 2, 224, 20, label, "#1c1005", 600, mid) + "</g>")
+        x += w + 12
     return (
-        '<defs><linearGradient id="nw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/>'
-        '<stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#f472b6"/></linearGradient>'
+        style +
+        '<defs><linearGradient id="nb" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#1a1033"/>'
+        '<stop offset=".5" stop-color="#7a2348"/><stop offset="1" stop-color="#f08a24"/></linearGradient>'
+        '<radialGradient id="ng" cx=".85" cy="1.1" r=".7"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>'
         '<linearGradient id="na" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs>'
-        f'<rect width="{W}" height="{TOP}" fill="url(#nw)"/>'
-        f'<rect width="{W}" height="26" fill="#000" opacity=".28"/>'
-        f'<text x="22" y="18" font-family="{SANS}" font-size="13" fill="#fff">Finder   Fichier   Édition   Présentation</text>'
-        f'<text x="{W - 20}" y="18" font-family="{SANS}" font-size="13" fill="#fff" text-anchor="end">lun. 9:41</text>'
-        # l'île déployée sur l'encoche
-        '<path d="M183 0H643V128a34 34 0 0 1-34 34H217a34 34 0 0 1-34-34Z" fill="#000"/>'
-        '<rect x="208" y="34" width="96" height="96" rx="16" fill="url(#na)"/>'
-        '<circle cx="256" cy="82" r="22" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/>'
-        f'<text x="324" y="62" font-family="{SANS}" font-size="21" font-weight="700" fill="#fff">Lecture en cours</text>'
-        f'<text x="324" y="88" font-family="{SANS}" font-size="16" fill="#a1a1aa">Spotify · Musique</text>'
-        '<rect x="324" y="110" width="290" height="5" rx="2.5" fill="#3f3f46"/>'
-        '<rect x="324" y="110" width="120" height="5" rx="2.5" fill="#fff">'
-        '<animate attributeName="width" values="40;290" dur="12s" repeatCount="indefinite"/></rect>'
-        + bars +
-        # pilule de batterie sous l'île
-        f'<rect x="333" y="190" width="160" height="34" rx="17" fill="#000" opacity=".75"/>'
-        f'<text x="413" y="212" font-family="{SANS}" font-size="15" fill="#4ade80" text-anchor="middle">⚡ 82 %  ·  En charge</text>'
+        f'<rect width="{W}" height="{TOP}" fill="url(#nb)"/><rect width="{W}" height="{TOP}" fill="url(#ng)"/>'
+        # l'icône a une marge de 25 px sur 256 : on l'agrandit pour qu'elle fasse 150 px, comme les autres cartes
+        f'<image href="{icon}" x="52" y="32" width="186" height="186"/>'
+        # l'île glisse sous le bord haut : sa hauteur change sans déformer les coins
+        '<path d="M286 0H786a14 14 0 0 0-14 14H300A14 14 0 0 0 286 0Z" fill="#000"/>'
+        '<rect class="isl" x="300" y="-60" width="472" height="242" rx="34" fill="#000"/>'
+        f'<g class="a">{music}</g><g class="b">{calendar}</g><g class="c">{timer}</g>' + chips
     )
 
 def habilletoi():
